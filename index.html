@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber-Lore Quiz: Night City Datapads</title>
+    <!-- Fuente Orbitron -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+   
+
+<style>
+/* --- Variables & Reset --- */
+:root {
+    --bg-dark: #0A0A0A;
+    --neon-cyan: #00FFFF;
+    --neon-magenta: #FF00FF;
+    --neon-yellow: #FFFF00;
+    --neon-red: #FF3366;
+    --font-color: #E0E0E0;
+    --font-family: 'Orbitron', monospace;
+    --border-width: 3px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--font-color);
+    font-family: var(--font-family);
+    overflow-x: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+#app-container {
+    width: 100%;
+    max-width: 500px;
+    padding: 15px;
+    padding-bottom: 90px; /* Espacio para que el banner no tape el juego */
+}
+
+/* --- Títulos y Texto --- */
+.glitch-text {
+    font-size: 2.5em;
+    text-align: center;
+    color: var(--font-color);
+    text-shadow: 0 0 10px var(--neon-cyan), 0 0 20px var(--neon-cyan);
+    position: relative;
+    margin-bottom: 20px;
+    animation: text-glitch 4s infinite alternate;
+}
+.glitch-text::before, .glitch-text::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.glitch-text::before {
+    left: 2px;
+    text-shadow: -2px 0 var(--neon-magenta);
+    clip-path: inset(0 0 85% 0);
+    animation: glitch-before 3s infinite alternate-reverse;
+}
+
+.glitch-text::after {
+    left: -2px;
+    text-shadow: -2px 0 var(--neon-yellow);
+    clip-path: inset(80% 0 0 0);
+    animation: glitch-after 2.5s infinite alternate;
+}
+
+.neon-title {
+    color: var(--neon-cyan);
+    text-shadow: 0 0 5px var(--neon-cyan), 0 0 15px var(--neon-cyan);
+    text-align: center;
+}
+
+.text-red {
+    color: var(--neon-red);
+    text-shadow: 0 0 10px var(--neon-red);
+}
+
+/* --- Botones Genéricos (Neon) --- */
+.neon-btn {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    margin-top: 15px;
+    background: transparent;
+    color: var(--neon-cyan);
+    border: var(--border-width) solid var(--neon-cyan);
+    font-family: var(--font-family);
+    font-size: 1.1em;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    box-shadow: 0 0 5px var(--neon-cyan);
+}
+
+.neon-btn:hover, .neon-btn:focus {
+    background-color: var(--neon-cyan);
+    color: var(--bg-dark);
+    box-shadow: 0 0 15px var(--neon-cyan);
+    transform: translateY(-2px);
+}
+
+.neon-btn.neon-magenta {
+    color: var(--neon-magenta);
+    border-color: var(--neon-magenta);
+    box-shadow: 0 0 5px var(--neon-magenta);
+}
+.neon-btn.neon-magenta:hover {
+    background-color: var(--neon-magenta);
+    color: var(--bg-dark);
+}
+
+.neon-btn.neon-yellow {
+    color: var(--neon-yellow);
+    border-color: var(--neon-yellow);
+    box-shadow: 0 0 5px var(--neon-yellow);
+    margin-top: 30px;
+    font-weight: bold;
+}
+.neon-btn.neon-yellow:hover {
+    background-color: var(--neon-yellow);
+    color: var(--bg-dark);
+    box-shadow: 0 0 20px var(--neon-yellow);
+}
+
+.neon-btn.neon-red {
+    color: var(--neon-red);
+    border-color: var(--neon-red);
+    box-shadow: 0 0 5px var(--neon-red);
+}
+.neon-btn.neon-red:hover {
+    background-color: var(--neon-red);
+    color: white;
+}
+
+/* --- Pantallas --- */
+.screen {
+    padding: 20px 0;
+    transition: opacity 0.5s, transform 0.5s;
+}
+
+.hidden {
+    display: none !important;
+    opacity: 0;
+    transform: translateX(100%);
+}
+
+.active {
+    display: block;
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* --- Quiz HUD --- */
+.hud-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px;
+    margin-bottom: 20px;
+    border: var(--border-width) solid var(--neon-cyan);
+    box-shadow: 0 0 5px var(--neon-cyan);
+}
+
+.hud-item {
+    font-size: 1.1em;
+    color: var(--neon-cyan);
+}
+
+.question-text {
+    padding: 15px;
+    margin-bottom: 20px;
+    border-left: 5px solid var(--neon-yellow);
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.answer-grid {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.answer-btn {
+    padding: 15px;
+    background-color: rgba(0, 255, 255, 0.1);
+    border: 2px solid var(--neon-cyan);
+    color: var(--font-color);
+    font-family: var(--font-family);
+    font-size: 1em;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.answer-btn:hover:not(:disabled) {
+    background-color: rgba(0, 255, 255, 0.3);
+}
+
+.answer-btn.correct {
+    background-color: var(--neon-cyan);
+    color: var(--bg-dark);
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 10px var(--neon-cyan);
+    animation: flash-correct 0.3s 3;
+}
+.answer-btn.wrong {
+    background-color: var(--neon-red);
+    color: white;
+    border-color: var(--neon-red);
+}
+.answer-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    border-style: dashed;
+}
+
+/* --- Lifelines --- */
+.lifeline-panel {
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 0;
+    border-top: 1px dashed var(--font-color);
+    border-bottom: 1px dashed var(--font-color);
+}
+
+.lifeline-btn {
+    padding: 8px 10px;
+    font-size: 0.8em;
+    background: none;
+    border: 2px solid;
+    font-family: var(--font-family);
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.lifeline-btn.neon-cyan { color: var(--neon-cyan); border-color: var(--neon-cyan); }
+.lifeline-btn.neon-magenta { color: var(--neon-magenta); border-color: var(--neon-magenta); }
+.lifeline-btn.neon-yellow { color: var(--neon-yellow); border-color: var(--neon-yellow); }
+
+.lifeline-btn:hover {
+    box-shadow: 0 0 8px currentColor;
+    transform: scale(1.05);
+}
+
+/* --- Modals --- */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background-color: var(--bg-dark);
+    border: 4px solid var(--neon-cyan);
+    box-shadow: 0 0 20px var(--neon-cyan);
+    padding: 30px;
+    margin: 20px;
+    width: 90%;
+    max-width: 400px;
+    transform: scale(0.8);
+    animation: modal-entry 0.3s forwards;
+}
+
+.explanation-box {
+    margin-top: 15px;
+    padding: 10px;
+    border-left: 3px solid var(--neon-yellow);
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.no-style-link {
+    text-decoration: none;
+    display: block;
+}
+
+.glitch-border {
+    border: 2px solid var(--neon-yellow);
+    box-shadow: 0 0 15px var(--neon-yellow);
+    animation: border-flicker 2s infinite;
+}
+
+/* --- Footer Ad --- */
+.ad-system-alert {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    background-color: #110000;
+    border-top: 2px solid var(--neon-red);
+    box-shadow: 0 -5px 20px rgba(255, 51, 102, 0.4);
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    animation: entry-up 1s ease-out;
+}
+
+.ad-link-full {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    width: 100%;
+    justify-content: center;
+    padding: 0 10px;
+}
+
+.alert-icon {
+    font-size: 1.5em;
+    color: var(--neon-red);
+    margin-right: 10px;
+    animation: blink-alert 0.8s infinite;
+}
+
+.alert-text {
+    color: #fff;
+    font-family: var(--font-family);
+    font-size: 0.9em;
+    letter-spacing: 1px;
+}
+
+.alert-text .prefix {
+    color: var(--neon-red);
+    font-weight: bold;
+    margin-right: 5px;
+}
+
+/* --- Results --- */
+.score-display {
+    font-size: 2.5em;
+    font-weight: bold;
+    text-align: center;
+    margin: 10px 0 30px;
+}
+
+.ranking-box {
+    text-align: center;
+    padding: 15px;
+    border: 2px dashed var(--neon-magenta);
+    margin-bottom: 30px;
+}
+
+/* --- Animaciones --- */
+@keyframes entry-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes blink-alert { 0%, 100% { opacity: 1; text-shadow: 0 0 10px var(--neon-red); } 50% { opacity: 0.4; text-shadow: none; } }
+@keyframes border-flicker { 0%, 100% { box-shadow: 0 0 15px var(--neon-yellow); border-color: var(--neon-yellow); } 50% { box-shadow: 0 0 5px var(--neon-red); border-color: var(--neon-red); } }
+@keyframes timer-flicker { 0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { text-shadow: 0 0 4px var(--neon-cyan); } 20%, 24%, 55% { text-shadow: none; } }
+.timer-flicker { animation: timer-flicker 2s infinite alternate; }
+.timer-low { color: var(--neon-red); text-shadow: 0 0 10px var(--neon-red); animation: timer-flicker-intense 0.5s infinite alternate; }
+@keyframes timer-flicker-intense { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+@keyframes text-glitch { 0% { transform: skew(0deg); } 10% { transform: skew(-3deg); } 20% { transform: skew(3deg); } 30% { transform: skew(0deg); } }
+@keyframes glitch-before { 0% { clip-path: inset(0 0 85% 0); } 15% { clip-path: inset(50% 0 0 0); } 30% { clip-path: inset(0 0 85% 0); } 50% { clip-path: inset(10% 0 70% 0); } 70% { clip-path: inset(0 0 85% 0); } 100% { clip-path: inset(40% 0 20% 0); } }
+@keyframes glitch-after { 0% { clip-path: inset(80% 0 0 0); } 20% { clip-path: inset(20% 0 50% 0); } 40% { clip-path: inset(80% 0 0 0); } 60% { clip-path: inset(0 0 80% 0); } 80% { clip-path: inset(80% 0 0 0); } 100% { clip-path: inset(50% 0 30% 0); } }
+@keyframes flash-correct { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@keyframes modal-entry { to { transform: scale(1); opacity: 1; } }
+
+</style>
+
+
+</head>
+<body>
+
+    <main id="app-container">
+        <!-- PANTALLA DE INICIO -->
+        <section id="start-screen" class="screen active">
+            <h1 class="glitch-text" data-text="CYBER-LORE">CYBER-LORE</h1>
+            <h2 class="neon-title">Night City Datapads</h2>
+            <p>Verifica tu conocimiento sobre la historia y el anime.</p>
+            <button id="start-quiz-btn" class="neon-btn entry-animation">
+                [INICIAR CONEXIÓN]
+            </button>
+        </section>
+
+        <!-- PANTALLA DEL QUIZ -->
+        <section id="quiz-screen" class="screen hidden">
+            <div class="hud-header">
+                <span id="question-counter" class="hud-item">[DATOS // 0/0]</span>
+                <span id="score-display" class="hud-item">PUNTOS: 0</span>
+                <span id="timer-display" class="hud-item timer-flicker">00</span>
+            </div>
+
+            <div class="question-container">
+                <p id="question-text" class="question-text">[CARGANDO DATOS...]</p>
+                <div id="answer-buttons" class="answer-grid">
+                    <!-- Botones generados por JS -->
+                </div>
+            </div>
+
+            <div class="lifeline-panel">
+                <button id="lifeline-50-50" class="lifeline-btn neon-cyan" data-uses="3">
+                    [50/50 // x<span class="uses-count">3</span>]
+                </button>
+                <button id="lifeline-reveal" class="lifeline-btn neon-magenta" data-uses="1">
+                    [REVELAR // x<span class="uses-count">1</span>]
+                </button>
+                <button id="lifeline-timer" class="lifeline-btn neon-yellow" data-uses="2">
+                    [+15s // x<span class="uses-count">2</span>]
+                </button>
+            </div>
+        </section>
+
+        <!-- MODAL DE FEEDBACK (RESPUESTA) -->
+        <div id="feedback-modal" class="modal hidden">
+            <div class="modal-content">
+                <h3 id="feedback-status" class="neon-title"></h3>
+                <p id="correct-answer-text">Respuesta: <span class="neon-cyan"></span></p>
+                <p id="explanation-text" class="explanation-box"></p>
+                <!-- Aquí JS inyectará el botón de publicidad si fallas -->
+                <button id="next-question-btn" class="neon-btn">[SIGUIENTE CONEXIÓN]</button>
+            </div>
+        </div>
+
+        <!-- MODAL DE RECARGA (VIDAS AGOTADAS) -->
+        <div id="ad-modal" class="modal hidden">
+            <div class="modal-content glitch-border">
+                <h3 class="neon-title text-red">⚠️ RECURSOS AGOTADOS ⚠️</h3>
+                <p class="explanation-box">Memoria RAM insuficiente para ejecutar el hack.</p>
+                <p>Accede al Mercado Negro para recargar un uso.</p>
+                
+                <a href="https://www.effectivegatecpm.com/erkwvvrx0?key=fed3d32e6eb03efc652ae099668a99f8" target="_blank" id="confirm-ad-btn" class="no-style-link">
+                    <button class="neon-btn neon-yellow glitch-hover">
+                        [⚡ RECARGAR SISTEMA (+1 USO) ⚡]
+                    </button>
+                </a>
+                
+                <button id="close-ad-btn" class="neon-btn neon-red" style="margin-top: 10px; font-size: 0.8em;">
+                    [CANCELAR OPERACIÓN]
+                </button>
+            </div>
+        </div>
+
+        <!-- MODAL DE REINICIO (AD OBLIGATORIO) -->
+        <div id="restart-ad-modal" class="modal hidden">
+            <div class="modal-content glitch-border">
+                <h3 class="neon-title">⚙️ REINICIANDO SISTEMA ⚙️</h3>
+                <p class="explanation-box">Limpiando caché de memoria y restableciendo conexión neuronal...</p>
+                <p>Haz clic abajo para completar la secuencia de arranque.</p>
+                
+                <a href="https://www.effectivegatecpm.com/erkwvvrx0?key=fed3d32e6eb03efc652ae099668a99f8" target="_blank" id="confirm-restart-ad-btn" class="no-style-link">
+                    <button class="neon-btn neon-cyan glitch-hover">
+                        [>> EJECUTAR REBOOT <<]
+                    </button>
+                </a>
+            </div>
+        </div>
+
+        <!-- PANTALLA DE RESULTADOS -->
+        <section id="results-screen" class="screen hidden">
+            <h1 class="glitch-text" data-text="OPERACIÓN COMPLETADA">OPERACIÓN COMPLETADA</h1>
+            <p class="score-summary">Puntuación Final:</p>
+            <p id="final-score" class="score-display neon-cyan"></p>
+            
+            <div class="ranking-box">
+                <p>Tu Rango:</p>
+                <h2 id="final-tier" class="neon-title"></h2>
+            </div>
+
+            <button id="restart-quiz-btn" class="neon-btn neon-cyan">[REINICIAR SIMULACIÓN]</button>
+            <button id="whatsapp-share-btn" class="neon-btn neon-magenta">[INFORMAR AL DOCENTE]</button>
+
+            <!-- PUBLICIDAD BONUS -->
+            <a href="https://www.effectivegatecpm.com/erkwvvrx0?key=fed3d32e6eb03efc652ae099668a99f8" target="_blank" style="text-decoration: none;">
+                <button class="neon-btn neon-yellow glitch-hover">
+                    [⚠ ACCEDER A LA RED OSCURA ⚠]
+                </button>
+            </a>
+            
+        </section>
+    </main>
+
+    <!-- PUBLICIDAD FIJA (FOOTER) -->
+    <div class="ad-system-alert">
+        <a href="https://www.effectivegatecpm.com/erkwvvrx0?key=fed3d32e6eb03efc652ae099668a99f8" target="_blank" class="ad-link-full">
+            <div class="alert-icon">⚡</div>
+            <div class="alert-text">
+                <span class="prefix">[SYSTEM_MSG]:</span> ENLACE EXTERNO DETECTADO. HAZ CLIC PARA RECOMPENSA.
+            </div>
+        </a>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+<script>
+    
+/* --- REFERENCIAS AL DOM --- */
+const startScreen = document.getElementById('start-screen');
+const quizScreen = document.getElementById('quiz-screen');
+const resultsScreen = document.getElementById('results-screen');
+const feedbackModal = document.getElementById('feedback-modal');
+const adModal = document.getElementById('ad-modal'); // Modal de Vidas
+const restartAdModal = document.getElementById('restart-ad-modal'); // Modal de Reinicio
+
+const startBtn = document.getElementById('start-quiz-btn');
+const nextBtn = document.getElementById('next-question-btn');
+const restartBtn = document.getElementById('restart-quiz-btn');
+const shareBtn = document.getElementById('whatsapp-share-btn');
+
+// Elementos del Modal de Anuncios (Vidas)
+const confirmAdBtn = document.getElementById('confirm-ad-btn');
+const closeAdBtn = document.getElementById('close-ad-btn');
+
+// Elementos del Modal de Reinicio
+const confirmRestartAdBtn = document.getElementById('confirm-restart-ad-btn');
+
+const questionText = document.getElementById('question-text');
+const answerButtonsElement = document.getElementById('answer-buttons');
+const questionCounterText = document.getElementById('question-counter');
+const scoreText = document.getElementById('score-display');
+const timerText = document.getElementById('timer-display');
+
+// Elementos del Modal Feedback
+const feedbackStatus = document.getElementById('feedback-status');
+const correctAnswerText = document.querySelector('#correct-answer-text span');
+const explanationText = document.getElementById('explanation-text');
+const feedbackContent = document.querySelector('#feedback-modal .modal-content');
+
+// Elementos de Resultados
+const finalScoreText = document.getElementById('final-score');
+const finalTierText = document.getElementById('final-tier');
+
+// Comodines
+const lifeline5050 = document.getElementById('lifeline-50-50');
+const lifelineReveal = document.getElementById('lifeline-reveal');
+const lifelineTimer = document.getElementById('lifeline-timer');
+
+/* --- CONFIGURACIÓN DEL JUEGO --- */
+let shuffledQuestions, currentQuestionIndex;
+let score = 0;
+let timer;
+let timeLeft;
+const TIME_PER_QUESTION = 30; 
+
+// Link de publicidad
+const AD_LINK = "https://www.effectivegatecpm.com/erkwvvrx0?key=fed3d32e6eb03efc652ae099668a99f8";
+
+// Estado de comodines
+let lifelines = {
+    fifty: 3,
+    reveal: 1,
+    time: 2
+};
+
+let pendingRefillType = null;
+
+/* --- BASE DE DATOS DE PREGUNTAS --- */
+const questions = [
+    {
+        question: "¿Cuál es el nombre del protagonista principal en Cyberpunk: Edgerunners?",
+        answers: [
+            { text: "V", correct: false },
+            { text: "David Martinez", correct: true },
+            { text: "Johnny Silverhand", correct: false },
+            { text: "Jackie Welles", correct: false }
+        ],
+        explanation: "David Martinez es el joven de Santo Domingo que se convierte en Edgerunner tras una tragedia personal."
+    },
+    {
+        question: "¿Qué megacorporación es la principal antagonista en Night City?",
+        answers: [
+            { text: "Militech", correct: false },
+            { text: "Arasaka", correct: true },
+            { text: "Kang Tao", correct: false },
+            { text: "Biotechnica", correct: false }
+        ],
+        explanation: "Arasaka es la corporación de seguridad y banca más influyente y temida, con raíces en Japón."
+    },
+    {
+        question: "¿Cómo se llama la condición psicótica causada por el exceso de implantes?",
+        answers: [
+            { text: "Cyberpsychosis", correct: true },
+            { text: "Netrunner Burnout", correct: false },
+            { text: "Techno-Virus", correct: false },
+            { text: "Chrome Sick", correct: false }
+        ],
+        explanation: "La Ciberpsicosis es una enfermedad mental disociativa causada por la sobrecarga de implantes cibernéticos en el cuerpo."
+    },
+    {
+        question: "¿Quién es el legendario Rockerboy interpretado por Keanu Reeves?",
+        answers: [
+            { text: "Kerry Eurodyne", correct: false },
+            { text: "River Ward", correct: false },
+            { text: "Johnny Silverhand", correct: true },
+            { text: "Morgan Blackhand", correct: false }
+        ],
+        explanation: "Johnny Silverhand es el líder de la banda Samurai y un terrorista/luchador por la libertad contra las corporaciones."
+    },
+    {
+        question: "¿Qué es un 'Sandevistan'?",
+        answers: [
+            { text: "Un tipo de arma láser", correct: false },
+            { text: "Un implante de velocidad (reflejos)", correct: true },
+            { text: "Una droga sintética", correct: false },
+            { text: "Un vehículo volador", correct: false }
+        ],
+        explanation: "El Sandevistan es un sistema operativo neural que permite al usuario moverse a velocidades sobrehumanas ralentizando su percepción del tiempo."
+    }
+];
+
+/* --- EVENT LISTENERS --- */
+startBtn.addEventListener('click', startGame);
+nextBtn.addEventListener('click', () => {
+    feedbackModal.classList.add('hidden');
+    currentQuestionIndex++;
+    setNextQuestion();
+});
+
+// El botón reiniciar ahora abre el modal de publicidad
+restartBtn.addEventListener('click', () => {
+    restartAdModal.classList.remove('hidden');
+});
+
+// Al confirmar el reinicio (click en ad), se inicia el juego
+confirmRestartAdBtn.addEventListener('click', () => {
+    restartAdModal.classList.add('hidden');
+    startGame();
+});
+
+shareBtn.addEventListener('click', shareOnWhatsapp);
+
+// Listeners de Comodines
+lifeline5050.addEventListener('click', () => tryUseLifeline('fifty'));
+lifelineReveal.addEventListener('click', () => tryUseLifeline('reveal'));
+lifelineTimer.addEventListener('click', () => tryUseLifeline('time'));
+
+// Listeners del Modal de Publicidad (Vidas)
+confirmAdBtn.addEventListener('click', () => {
+    if(pendingRefillType) {
+        lifelines[pendingRefillType]++;
+        updateLifelineUI();
+        closeAdModal();
+        pendingRefillType = null;
+    }
+});
+closeAdBtn.addEventListener('click', closeAdModal);
+
+/* --- FUNCIONES PRINCIPALES --- */
+
+function startGame() {
+    score = 0;
+    lifelines = { fifty: 3, reveal: 1, time: 2 };
+    updateLifelineUI();
+    
+    startScreen.classList.remove('active');
+    startScreen.classList.add('hidden');
+    resultsScreen.classList.remove('active');
+    resultsScreen.classList.add('hidden');
+    
+    quizScreen.classList.remove('hidden');
+    quizScreen.classList.add('active');
+    
+    shuffledQuestions = questions.sort(() => Math.random() - 0.5);
+    currentQuestionIndex = 0;
+    
+    updateScoreUI();
+    setNextQuestion();
+}
+
+function setNextQuestion() {
+    resetState();
+    if (currentQuestionIndex < shuffledQuestions.length) {
+        showQuestion(shuffledQuestions[currentQuestionIndex]);
+        startTimer();
+        updateCounterUI();
+    } else {
+        endGame();
+    }
+}
+
+function showQuestion(question) {
+    questionText.innerText = question.question;
+    question.answers.forEach(answer => {
+        const button = document.createElement('button');
+        button.innerText = answer.text;
+        button.classList.add('answer-btn');
+        if (answer.correct) {
+            button.dataset.correct = answer.correct;
+        }
+        button.addEventListener('click', selectAnswer);
+        answerButtonsElement.appendChild(button);
+    });
+}
+
+function resetState() {
+    clearInterval(timer);
+    timerText.classList.remove('timer-low');
+    timeLeft = TIME_PER_QUESTION;
+    timerText.innerText = timeLeft;
+    
+    while (answerButtonsElement.firstChild) {
+        answerButtonsElement.removeChild(answerButtonsElement.firstChild);
+    }
+    
+    const oldAdBtn = document.getElementById('temp-fail-ad-btn');
+    if (oldAdBtn) oldAdBtn.remove();
+}
+
+/* --- LÓGICA DEL JUEGO --- */
+
+function selectAnswer(e) {
+    clearInterval(timer);
+    const selectedBtn = e.target;
+    const isCorrect = selectedBtn.dataset.correct === "true";
+    
+    if (isCorrect) {
+        score += 100 + (timeLeft * 2);
+        selectedBtn.classList.add('correct');
+        showFeedback(true);
+    } else {
+        selectedBtn.classList.add('wrong');
+        Array.from(answerButtonsElement.children).forEach(button => {
+            if (button.dataset.correct === "true") {
+                button.classList.add('correct');
+            }
+        });
+        showFeedback(false);
+    }
+    updateScoreUI();
+}
+
+function showFeedback(isCorrect) {
+    const currentQuestion = shuffledQuestions[currentQuestionIndex];
+    
+    feedbackStatus.innerText = isCorrect ? "¡DATOS VERIFICADOS!" : "¡ERROR DE SISTEMA!";
+    feedbackStatus.style.color = isCorrect ? "var(--neon-cyan)" : "var(--neon-red)";
+    
+    const correctAns = currentQuestion.answers.find(a => a.correct).text;
+    correctAnswerText.innerText = correctAns;
+    explanationText.innerText = currentQuestion.explanation;
+
+    const existingAdBtn = document.getElementById('temp-fail-ad-btn');
+    if (existingAdBtn) existingAdBtn.remove();
+
+    if (!isCorrect) {
+        const adButtonLink = document.createElement('a');
+        adButtonLink.id = 'temp-fail-ad-btn';
+        adButtonLink.href = AD_LINK;
+        adButtonLink.target = '_blank';
+        adButtonLink.style.textDecoration = 'none';
+        
+        adButtonLink.innerHTML = `
+            <button class="neon-btn neon-red glitch-hover" style="margin-top: 15px;">
+                [⚠️ ERROR CRÍTICO DETECTADO: REPARAR SISTEMA]
+            </button>
+        `;
+        feedbackContent.insertBefore(adButtonLink, nextBtn);
+    }
+
+    setTimeout(() => {
+        feedbackModal.classList.remove('hidden');
+    }, 800);
+}
+
+/* --- TEMPORIZADOR --- */
+
+function startTimer() {
+    timer = setInterval(() => {
+        timeLeft--;
+        timerText.innerText = timeLeft < 10 ? `0${timeLeft}` : timeLeft;
+        
+        if (timeLeft <= 5) {
+            timerText.classList.add('timer-low');
+        }
+        
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            showFeedback(false); 
+        }
+    }, 1000);
+}
+
+/* --- COMODINES --- */
+
+function tryUseLifeline(type) {
+    if (lifelines[type] > 0) {
+        executeLifelineAction(type);
+    } else {
+        pendingRefillType = type;
+        adModal.classList.remove('hidden');
+    }
+}
+
+function closeAdModal() {
+    adModal.classList.add('hidden');
+    pendingRefillType = null;
+}
+
+function executeLifelineAction(type) {
+    lifelines[type]--;
+    updateLifelineUI();
+
+    if (type === 'fifty') {
+        const buttons = Array.from(answerButtonsElement.children);
+        const incorrectButtons = buttons.filter(btn => !btn.dataset.correct);
+        incorrectButtons.sort(() => Math.random() - 0.5);
+        incorrectButtons.slice(0, 2).forEach(btn => {
+            btn.style.visibility = 'hidden';
+            btn.disabled = true;
+        });
+    } else if (type === 'reveal') {
+        const buttons = Array.from(answerButtonsElement.children);
+        const correctBtn = buttons.find(btn => btn.dataset.correct === "true");
+        correctBtn.classList.add('correct');
+    } else if (type === 'time') {
+        timeLeft += 15;
+        timerText.innerText = timeLeft;
+        timerText.classList.remove('timer-low');
+    }
+}
+
+function updateLifelineUI() {
+    document.querySelector('#lifeline-50-50 .uses-count').innerText = lifelines.fifty;
+    document.querySelector('#lifeline-reveal .uses-count').innerText = lifelines.reveal;
+    document.querySelector('#lifeline-timer .uses-count').innerText = lifelines.time;
+    
+    lifeline5050.style.opacity = lifelines.fifty > 0 ? 1 : 0.5;
+    lifelineReveal.style.opacity = lifelines.reveal > 0 ? 1 : 0.5;
+    lifelineTimer.style.opacity = lifelines.time > 0 ? 1 : 0.5;
+}
+
+/* --- FIN DEL JUEGO --- */
+
+function endGame() {
+    quizScreen.classList.remove('active');
+    quizScreen.classList.add('hidden');
+    resultsScreen.classList.remove('hidden');
+    resultsScreen.classList.add('active');
+    
+    finalScoreText.innerText = score;
+    determineTier();
+}
+
+function determineTier() {
+    let tier = "";
+    if (score >= 600) tier = "LEGEND OF NIGHT CITY";
+    else if (score >= 400) tier = "EDGERUNNER";
+    else if (score >= 200) tier = "STREET KID";
+    else tier = "GONK (Novato)";
+    
+    finalTierText.innerText = tier;
+}
+
+/* --- UTILIDADES --- */
+
+function updateScoreUI() {
+    scoreText.innerText = `PUNTOS: ${score}`;
+}
+
+function updateCounterUI() {
+    questionCounterText.innerText = `[DATOS // ${currentQuestionIndex + 1}/${questions.length}]`;
+}
+
+function shareOnWhatsapp() {
+    const text = `He conseguido ${score} puntos en el Cyber-Lore Quiz y mi rango es ${finalTierText.innerText}. ¿Puedes superarme?`;
+    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    window.open(url, '_blank');
+}
+
+</script>
